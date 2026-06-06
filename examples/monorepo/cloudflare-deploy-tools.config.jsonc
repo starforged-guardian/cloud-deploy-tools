@@ -1,0 +1,72 @@
+{
+  "$schema": "../../schema/cloudflare-deploy-tools.schema.json",
+
+  "envFiles": [
+    { "path": ".env.cloudflare", "required": false }
+  ],
+
+  "wrangler": {
+    "command": ["npm", "--workspace", "@example/worker", "exec", "--", "wrangler"],
+    "cwd": ".",
+    "logPath": ".wrangler/logs"
+  },
+
+  "checks": [
+    ["npm", "run", "typecheck"],
+    ["npm", "test"]
+  ],
+
+  "worker": {
+    "name": "example-api",
+    "configPath": "apps/worker/wrangler.jsonc",
+    "predeploy": [
+      ["npm", "--workspace", "@example/shared", "run", "build"]
+    ],
+    "checks": [
+      ["npm", "--workspace", "@example/worker", "run", "typecheck"]
+    ],
+    "healthUrl": "https://api.example.com/health",
+    "healthExpectJson": {
+      "configuration.ready": true
+    }
+  },
+
+  "d1": {
+    "database": "example-production",
+    "remote": true
+  },
+
+  "pages": {
+    "projectName": "example-admin",
+    "directory": "apps/admin-web/dist",
+    "branch": "main",
+    "predeploy": [
+      ["npm", "--workspace", "@example/admin-web", "run", "build"]
+    ],
+    "buildEnv": {
+      "VITE_API_URL": "https://api.example.com"
+    },
+    "commitDirty": true
+  },
+
+  "smoke": [
+    {
+      "name": "API health",
+      "url": "https://api.example.com/health",
+      "expectStatus": 200,
+      "expectJson": {
+        "configuration.ready": true
+      }
+    },
+    {
+      "name": "Admin Access",
+      "url": "https://admin.example.com",
+      "method": "HEAD",
+      "redirect": "manual",
+      "expectStatus": 302,
+      "expectHeaderIncludes": {
+        "location": "cloudflareaccess.com"
+      }
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/cloudflare-deploy-tools.schema.json",
+  "title": "Cloudflare Deploy Tools Config",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "env": {
+      "type": "object",
+      "additionalProperties": {
+        "type": ["string", "number", "boolean"]
+      }
+    },
+    "envFiles": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "type": "string" },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path"],
+            "properties": {
+              "path": { "type": "string" },
+              "required": { "type": "boolean" }
+            }
+          }
+        ]
+      }
+    },
+    "wrangler": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "command": { "$ref": "#/$defs/command" },
+        "args": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "cwd": { "type": "string" },
+        "logPath": {
+          "oneOf": [
+            { "type": "string" },
+            { "const": false }
+          ]
+        }
+      }
+    },
+    "checks": { "$ref": "#/$defs/commands" },
+    "worker": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "env": { "type": "string" },
+        "entrypoint": { "type": "string" },
+        "configPath": { "type": "string" },
+        "defaultMessage": { "type": "string" },
+        "build": { "$ref": "#/$defs/commands" },
+        "predeploy": { "$ref": "#/$defs/commands" },
+        "checks": { "$ref": "#/$defs/commands" },
+        "deployArgs": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "healthName": { "type": "string" },
+        "healthUrl": { "type": "string" },
+        "healthStatus": { "type": "integer" },
+        "healthExpectJson": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "d1": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "database": { "type": "string" },
+        "remote": { "type": "boolean" },
+        "env": { "type": "string" }
+      }
+    },
+    "pages": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "projectName": { "type": "string" },
+        "directory": { "type": "string" },
+        "branch": { "type": "string" },
+        "build": { "$ref": "#/$defs/commands" },
+        "predeploy": { "$ref": "#/$defs/commands" },
+        "buildEnv": {
+          "type": "object",
+          "additionalProperties": {
+            "type": ["string", "number", "boolean"]
+          }
+        },
+        "deployArgs": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "commitDirty": { "type": "boolean" }
+      }
+    },
+    "smokeTimeoutMs": { "type": "integer" },
+    "smoke": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/smokeCheck" }
+    }
+  },
+  "$defs": {
+    "command": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" }
+    },
+    "commandObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command"],
+      "properties": {
+        "name": { "type": "string" },
+        "command": { "$ref": "#/$defs/command" },
+        "cwd": { "type": "string" },
+        "env": {
+          "type": "object",
+          "additionalProperties": {
+            "type": ["string", "number", "boolean"]
+          }
+        }
+      }
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/command" },
+          { "$ref": "#/$defs/commandObject" }
+        ]
+      }
+    },
+    "smokeCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url"],
+      "properties": {
+        "name": { "type": "string" },
+        "url": { "type": "string" },
+        "method": { "type": "string" },
+        "headers": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "body": { "type": "string" },
+        "redirect": {
+          "enum": ["follow", "error", "manual"]
+        },
+        "timeoutMs": { "type": "integer" },
+        "expectStatus": {
+          "oneOf": [
+            { "type": "integer" },
+            {
+              "type": "array",
+              "items": { "type": "integer" }
+            }
+          ]
+        },
+        "expectHeaderIncludes": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "expectTextIncludes": {
+          "oneOf": [
+            { "type": "string" },
+            {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          ]
+        },
+        "expectJson": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "expect": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "$schema": "../../schema/cloudflare-deploy-tools.schema.json",
+
+  // Optional local env files. Keep these ignored by git.
+  "envFiles": [
+    { "path": ".env.cloudflare", "required": false }
+  ],
+
+  // Use your project's local Wrangler installation.
+  "wrangler": {
+    "command": ["npm", "exec", "--", "wrangler"],
+    "cwd": ".",
+    "logPath": ".wrangler/logs"
+  },
+
+  "checks": [
+    ["npm", "run", "typecheck"],
+    ["npm", "test"]
+  ],
+
+  "worker": {
+    "name": "example-worker",
+    "configPath": "wrangler.jsonc",
+    "checks": [
+      ["npm", "run", "typecheck"]
+    ],
+    "healthUrl": "https://api.example.com/health",
+    "healthExpectJson": {
+      "configuration.ready": true
+    }
+  },
+
+  "d1": {
+    "database": "example-db",
+    "remote": true
+  },
+
+  "pages": {
+    "projectName": "example-admin",
+    "directory": "dist",
+    "branch": "main",
+    "predeploy": [
+      ["npm", "run", "build"]
+    ],
+    "commitDirty": true
+  },
+
+  "smoke": [
+    {
+      "name": "Worker health",
+      "url": "https://api.example.com/health",
+      "expectStatus": 200,
+      "expectJson": {
+        "configuration.ready": true
+      }
+    },
+    {
+      "name": "Admin Access redirect",
+      "url": "https://admin.example.com",
+      "method": "HEAD",
+      "redirect": "manual",
+      "expectStatus": 302,
+      "expectHeaderIncludes": {
+        "location": "cloudflareaccess.com"
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "name": "cloudflare-deploy-tools",
+  "version": "0.1.0",
+  "description": "Generic deployment and admin shortcuts for Cloudflare Workers, Pages, D1, secrets, and smoke checks.",
+  "type": "module",
+  "bin": {
+    "cfdt": "./bin/cfdt.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "schema",
+    "examples",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "check": "npm test"
+  },
+  "keywords": [
+    "cloudflare",
+    "wrangler",
+    "workers",
+    "pages",
+    "d1",
+    "deployment",
+    "devops"
+  ],
+  "peerDependencies": {
+    "wrangler": ">=4"
+  },
+  "peerDependenciesMeta": {
+    "wrangler": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
